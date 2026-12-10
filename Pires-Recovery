@@ -1,0 +1,27 @@
+name: Build Pires Recovery ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Baixar os arquivos do repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir o Pires Recovery (dentro de um Debian)
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD":/work -w /work \
+            debian:bookworm \
+            bash /work/build-recovery.sh
+
+      - name: Guardar o ISO para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pires-Recovery-ISO
+          path: Pires-Recovery.iso
+          compression-level: 0
+          retention-days: 7
